@@ -1,0 +1,780 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="UniReserva: Plataforma universitaria accesible e intuitiva para buscar y reservar salas de estudio en línea.">
+  <title>UniReserva — Reserva de Salas de Estudio Universitarias</title>
+
+  <!-- Tipografía legible (Inter con respaldo nativo del sistema para garantizar disponibilidad offline) -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+
+  <!-- Hoja de estilos externa vinculada mediante ruta relativa (compatible con GitHub Pages) -->
+  <link rel="stylesheet" href="./styles.css">
+</head>
+<body>
+  <!-- Enlace de salto para teclado y lectores de pantalla -->
+  <a href="#contenido-principal" class="skip-link">Saltar al contenido principal</a>
+
+  <!-- ========================================================================
+       CABECERA PERSISTENTE CON NAVEGACIÓN DE LAS 3 INTERFACES
+       ======================================================================== -->
+  <header class="site-header" role="banner">
+    <div class="container header-inner">
+      <a href="#inicio" class="brand" data-nav="inicio" aria-label="UniReserva, ir al inicio">
+        <span class="brand-icon" aria-hidden="true">
+          <!-- Icono SVG institucional (espacio de estudio + verificación) -->
+          <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"></path>
+            <path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"></path>
+            <path d="m9 10 2 2 4-4"></path>
+          </svg>
+        </span>
+        <span>
+          UniReserva
+          <span class="brand-sub">Salas de Estudio Universitarias</span>
+        </span>
+      </a>
+
+      <button
+        type="button"
+        class="menu-toggle"
+        id="btn-menu-toggle"
+        aria-expanded="false"
+        aria-controls="nav-menu-container"
+        aria-label="Abrir menú de navegación"
+      >
+        <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true">
+          <line x1="3" y1="6" x2="21" y2="6"></line>
+          <line x1="3" y1="12" x2="21" y2="12"></line>
+          <line x1="3" y1="18" x2="21" y2="18"></line>
+        </svg>
+      </button>
+
+      <div class="nav-wrapper" id="nav-menu-container">
+        <nav class="primary-nav" aria-label="Navegación principal">
+          <button type="button" class="nav-btn" data-view="inicio" aria-current="page">
+            <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+              <path d="M3 10.5 12 3l9 7.5"></path>
+              <path d="M5 9.5V21h14V9.5"></path>
+            </svg>
+            Inicio
+          </button>
+
+          <button type="button" class="nav-btn" data-view="busqueda">
+            <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+              <circle cx="11" cy="11" r="7"></circle>
+              <path d="m21 21-4.3-4.3"></path>
+            </svg>
+            Buscar salas
+          </button>
+
+          <button type="button" class="nav-btn" data-view="confirmacion">
+            <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+              <path d="M9 11l3 3L22 4"></path>
+              <path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"></path>
+            </svg>
+            Confirmación
+            <span class="nav-badge" id="nav-pending-badge" hidden aria-label="Sala seleccionada pendiente">1</span>
+          </button>
+        </nav>
+
+        <button type="button" class="btn-my-bookings" id="btn-open-bookings" aria-haspopup="dialog">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+            <rect x="3" y="4" width="18" height="18" rx="2"></rect>
+            <line x1="16" y1="2" x2="16" y2="6"></line>
+            <line x1="8" y1="2" x2="8" y2="6"></line>
+            <line x1="3" y1="10" x2="21" y2="10"></line>
+          </svg>
+          Mis reservas
+          <span class="nav-badge" id="bookings-count-badge">0</span>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- Indicador de progreso del flujo de reserva (visible en Búsqueda y Confirmación) -->
+  <div class="stepper-bar" id="stepper-bar" hidden>
+    <div class="container">
+      <ol class="stepper-list" aria-label="Pasos del proceso de reserva">
+        <li class="stepper-item" data-step="inicio">
+          <button type="button" class="stepper-btn" data-view="inicio">
+            <span class="step-num">1</span>
+            <span>Inicio</span>
+          </button>
+        </li>
+        <li class="stepper-divider" aria-hidden="true"></li>
+        <li class="stepper-item" data-step="busqueda">
+          <button type="button" class="stepper-btn" data-view="busqueda">
+            <span class="step-num">2</span>
+            <span>Búsqueda y selección</span>
+          </button>
+        </li>
+        <li class="stepper-divider" aria-hidden="true"></li>
+        <li class="stepper-item" data-step="confirmacion">
+          <button type="button" class="stepper-btn" data-view="confirmacion">
+            <span class="step-num">3</span>
+            <span>Confirmación</span>
+          </button>
+        </li>
+      </ol>
+    </div>
+  </div>
+
+  <!-- ========================================================================
+       CONTENIDO PRINCIPAL: 3 INTERFACES INTERACTIVAS
+       ======================================================================== -->
+  <main id="contenido-principal" tabindex="-1">
+
+    <!-- ======================================================================
+         INTERFAZ 1: INICIO
+         ====================================================================== -->
+    <section id="vista-inicio" class="view-section is-active" aria-labelledby="hero-heading">
+      <div class="hero-section">
+        <div class="container hero-grid">
+          <div>
+            <span class="hero-eyebrow">
+              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" aria-hidden="true">
+                <circle cx="12" cy="12" r="10"></circle>
+                <polyline points="12 6 12 12 16 14"></polyline>
+              </svg>
+              Servicio gratuito para estudiantes universitarios
+            </span>
+
+            <h1 id="hero-heading" class="hero-title">
+              Encuentra y reserva tu <span>sala de estudio</span> sin esperas
+            </h1>
+
+            <p class="hero-description">
+              Consulta disponibilidad en tiempo real en nuestras tres sedes universitarias, filtra por fecha, horario y capacidad, y asegura un espacio ideal para estudiar en solitario o trabajar en equipo.
+            </p>
+
+            <div class="hero-actions">
+              <button type="button" class="btn btn-primary" id="btn-hero-search">
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" aria-hidden="true">
+                  <circle cx="11" cy="11" r="7"></circle>
+                  <path d="m21 21-4.3-4.3"></path>
+                </svg>
+                Explorar salas disponibles
+              </button>
+
+              <button type="button" class="btn btn-outline" id="btn-hero-how">
+                ¿Cómo funciona?
+              </button>
+            </div>
+
+            <div class="hero-metrics" aria-label="Resumen del servicio">
+              <div class="metric-item">
+                <strong>12</strong>
+                <span>Salas equipadas</span>
+              </div>
+              <div class="metric-item">
+                <strong>3 sedes</strong>
+                <span>Acceso unificado</span>
+              </div>
+              <div class="metric-item">
+                <strong>08:00–20:00</strong>
+                <span>Bloques de 2 h</span>
+              </div>
+            </div>
+          </div>
+
+          <!-- Atajo de búsqueda rápida para usuarios frecuentes (Heurística 7: Flexibilidad y eficiencia) -->
+          <div class="quick-search-card" aria-labelledby="quick-search-title">
+            <h2 id="quick-search-title">Búsqueda rápida de sala</h2>
+            <p>Selecciona tus preferencias iniciales y consulta las salas disponibles al instante.</p>
+
+            <form id="quick-search-form" novalidate>
+              <div class="form-group">
+                <label for="quick-campus" class="form-label">Sede universitaria</label>
+                <select id="quick-campus" class="form-control">
+                  <option value="todas">Todas las sedes</option>
+                  <option value="Campus Central">Campus Central — Biblioteca</option>
+                  <option value="Campus Norte">Campus Norte — Ingeniería</option>
+                  <option value="Campus Sur">Campus Sur — Ciencias de la Salud</option>
+                </select>
+              </div>
+
+              <div class="form-group">
+                <label for="quick-date" class="form-label">Fecha de estudio</label>
+                <input type="date" id="quick-date" class="form-control" required>
+              </div>
+
+              <div class="form-group">
+                <label for="quick-slot" class="form-label">Bloque horario</label>
+                <select id="quick-slot" class="form-control">
+                  <option value="todos">Cualquier horario disponible</option>
+                  <option value="08:00 - 10:00">08:00 - 10:00</option>
+                  <option value="10:00 - 12:00">10:00 - 12:00</option>
+                  <option value="12:00 - 14:00">12:00 - 14:00</option>
+                  <option value="14:00 - 16:00">14:00 - 16:00</option>
+                  <option value="16:00 - 18:00">16:00 - 18:00</option>
+                  <option value="18:00 - 20:00">18:00 - 20:00</option>
+                </select>
+              </div>
+
+              <button type="submit" class="btn btn-primary" style="width: 100%;">
+                Ver salas disponibles
+                <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" aria-hidden="true">
+                  <line x1="5" y1="12" x2="19" y2="12"></line>
+                  <polyline points="12 5 19 12 12 19"></polyline>
+                </svg>
+              </button>
+            </form>
+          </div>
+        </div>
+      </div>
+
+      <!-- Cómo funciona (3 pasos claros, baja carga cognitiva) -->
+      <div class="content-band" id="como-funciona">
+        <div class="container">
+          <div class="section-header">
+            <span class="section-kicker">Proceso en 3 pasos</span>
+            <h2 class="section-title">Reserva tu espacio de forma simple y segura</h2>
+            <p class="section-lead">
+              Diseñamos un flujo claro y directo para que dediques menos tiempo a buscar dónde estudiar y más tiempo a tus proyectos académicos.
+            </p>
+          </div>
+
+          <div class="steps-grid">
+            <article class="step-card">
+              <div class="step-badge" aria-hidden="true">1</div>
+              <h3>Filtra según tu necesidad</h3>
+              <p>Indica la fecha, el bloque horario, la sede y el tamaño de tu grupo para ver únicamente los espacios pertinentes.</p>
+            </article>
+
+            <article class="step-card">
+              <div class="step-badge" aria-hidden="true">2</div>
+              <h3>Compara y elige tu sala</h3>
+              <p>Revisa el equipamiento (pizarra, pantalla HDMI, accesibilidad PMR) y selecciona la sala disponible que mejor se adapte.</p>
+            </article>
+
+            <article class="step-card">
+              <div class="step-badge" aria-hidden="true">3</div>
+              <h3>Confirma y obtén tu código</h3>
+              <p>Verifica el resumen completo de tu reserva, confírmala en un clic o cancélala sin penalización si cambian tus planes.</p>
+            </article>
+          </div>
+        </div>
+      </div>
+
+      <!-- Sedes universitarias con acceso directo filtrado -->
+      <div class="content-band is-tinted">
+        <div class="container">
+          <div class="section-header">
+            <span class="section-kicker">Nuestras sedes</span>
+            <h2 class="section-title">Espacios pensados para cada forma de estudiar</h2>
+            <p class="section-lead">
+              Elige directamente una sede para consultar sus salas habilitadas hoy.
+            </p>
+          </div>
+
+          <div class="campus-grid">
+            <article class="campus-card">
+              <div>
+                <div class="campus-card-top">
+                  <h3>Campus Central</h3>
+                  <span class="campus-tag">4 salas</span>
+                </div>
+                <p>Ubicadas en la Biblioteca General. Ideales para lectura concentrada y trabajos colaborativos interdisciplinarios.</p>
+                <ul class="campus-meta">
+                  <li><strong>Capacidad:</strong> De 2 a 8 estudiantes</li>
+                  <li><strong>Destacado:</strong> Cabinas silenciosas y pantallas 55"</li>
+                </ul>
+              </div>
+              <button type="button" class="btn btn-outline btn-sm" data-campus-shortcut="Campus Central">
+                Ver salas en Campus Central
+              </button>
+            </article>
+
+            <article class="campus-card">
+              <div>
+                <div class="campus-card-top">
+                  <h3>Campus Norte</h3>
+                  <span class="campus-tag">4 salas</span>
+                </div>
+                <p>Pabellón de Ingeniería e Innovación. Mesas amplias, múltiples tomas de corriente y pizarras de vidrio.</p>
+                <ul class="campus-meta">
+                  <li><strong>Capacidad:</strong> De 4 a 10 estudiantes</li>
+                  <li><strong>Destacado:</strong> Wi-Fi 6 de alta velocidad y proyector</li>
+                </ul>
+              </div>
+              <button type="button" class="btn btn-outline btn-sm" data-campus-shortcut="Campus Norte">
+                Ver salas en Campus Norte
+              </button>
+            </article>
+
+            <article class="campus-card">
+              <div>
+                <div class="campus-card-top">
+                  <h3>Campus Sur</h3>
+                  <span class="campus-tag">4 salas</span>
+                </div>
+                <p>Edificio de Ciencias de la Salud. Entorno tranquilo, iluminación regulable y acceso universal en planta baja.</p>
+                <ul class="campus-meta">
+                  <li><strong>Capacidad:</strong> De 2 a 6 estudiantes</li>
+                  <li><strong>Destacado:</strong> Salas 100% accesibles (PMR)</li>
+                </ul>
+              </div>
+              <button type="button" class="btn btn-outline btn-sm" data-campus-shortcut="Campus Sur">
+                Ver salas en Campus Sur
+              </button>
+            </article>
+          </div>
+        </div>
+      </div>
+
+      <!-- Compromiso de diseño inclusivo y accesibilidad -->
+      <div class="content-band">
+        <div class="container">
+          <div class="inclusion-banner">
+            <div>
+              <h3>Espacios inclusivos y accesibilidad garantizada</h3>
+              <p>
+                Contamos con salas de acceso sin barreras (PMR), mesas regulables en altura y entornos de bajo estímulo auditivo. Puedes filtrar directamente por accesibilidad en el buscador.
+              </p>
+            </div>
+            <button type="button" class="btn btn-secondary" id="btn-accessible-shortcut">
+              Ver salas con acceso PMR
+            </button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ======================================================================
+         INTERFAZ 2: BÚSQUEDA Y RESERVA
+         ====================================================================== -->
+    <section id="vista-busqueda" class="view-section" aria-labelledby="search-heading">
+      <div class="page-header-band">
+        <div class="container page-header-flex">
+          <div>
+            <h1 id="search-heading" class="page-title">Búsqueda y reserva de salas</h1>
+            <p class="page-subtitle">
+              Ajusta los filtros por fecha, hora, capacidad y sede. Los resultados se actualizan automáticamente.
+            </p>
+          </div>
+          <button type="button" class="btn btn-outline btn-sm" data-view="inicio">
+            &larr; Volver al inicio
+          </button>
+        </div>
+      </div>
+
+      <div class="search-workspace">
+        <div class="container">
+          <!-- Panel de filtros principales -->
+          <form class="filters-card" id="search-filters-form" aria-label="Filtros de búsqueda de salas">
+            <div class="filters-grid">
+              <div>
+                <label for="filter-date" class="form-label">Fecha</label>
+                <input type="date" id="filter-date" class="form-control" required>
+              </div>
+
+              <div>
+                <label for="filter-slot" class="form-label">Hora (bloque de 2 h)</label>
+                <select id="filter-slot" class="form-control">
+                  <option value="todos">Cualquier horario</option>
+                  <option value="08:00 - 10:00">08:00 - 10:00</option>
+                  <option value="10:00 - 12:00">10:00 - 12:00</option>
+                  <option value="12:00 - 14:00">12:00 - 14:00</option>
+                  <option value="14:00 - 16:00">14:00 - 16:00</option>
+                  <option value="16:00 - 18:00">16:00 - 18:00</option>
+                  <option value="18:00 - 20:00">18:00 - 20:00</option>
+                </select>
+              </div>
+
+              <div>
+                <label for="filter-capacity" class="form-label">Capacidad mínima</label>
+                <select id="filter-capacity" class="form-control">
+                  <option value="0">Cualquier capacidad</option>
+                  <option value="2">2 o más personas</option>
+                  <option value="4">4 o más personas</option>
+                  <option value="6">6 o más personas</option>
+                  <option value="8">8 o más personas</option>
+                </select>
+              </div>
+
+              <div>
+                <label for="filter-campus" class="form-label">Sede</label>
+                <select id="filter-campus" class="form-control">
+                  <option value="todas">Todas las sedes</option>
+                  <option value="Campus Central">Campus Central</option>
+                  <option value="Campus Norte">Campus Norte</option>
+                  <option value="Campus Sur">Campus Sur</option>
+                </select>
+              </div>
+            </div>
+
+            <div class="filters-secondary-row">
+              <div class="filter-toggles">
+                <label class="checkbox-label">
+                  <input type="checkbox" id="filter-only-available" checked>
+                  Mostrar solo salas disponibles
+                </label>
+
+                <label class="checkbox-label">
+                  <input type="checkbox" id="filter-accessible">
+                  Solo acceso universal (PMR)
+                </label>
+              </div>
+
+              <div class="filter-actions-inline">
+                <label for="filter-sort" class="sr-only">Ordenar resultados por</label>
+                <select id="filter-sort" class="form-control" style="width: auto; min-width: 190px;">
+                  <option value="disponibilidad">Ordenar: Disponibles primero</option>
+                  <option value="capacidad-asc">Capacidad: menor a mayor</option>
+                  <option value="capacidad-desc">Capacidad: mayor a menor</option>
+                  <option value="nombre">Nombre (A–Z)</option>
+                </select>
+
+                <button type="button" class="btn btn-outline btn-sm" id="btn-reset-filters">
+                  Limpiar filtros
+                </button>
+              </div>
+            </div>
+          </form>
+
+          <!-- Resumen accesible de resultados (anunciado a lectores de pantalla) -->
+          <div class="results-toolbar">
+            <div class="results-summary" id="results-summary" role="status" aria-live="polite">
+              Cargando salas...
+            </div>
+          </div>
+
+          <!-- Chips de filtros activos para control y libertad del usuario -->
+          <div class="active-chips" id="active-chips" aria-label="Filtros aplicados actualmente"></div>
+
+          <!-- Listado dinámico de tarjetas de salas -->
+          <div class="rooms-grid" id="rooms-list" aria-live="polite"></div>
+
+          <!-- Estado vacío si no hay resultados -->
+          <div class="empty-state" id="empty-state" hidden>
+            <div class="empty-icon" aria-hidden="true">
+              <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <circle cx="11" cy="11" r="7"></circle>
+                <path d="m21 21-4.3-4.3"></path>
+                <line x1="8" y1="11" x2="14" y2="11"></line>
+              </svg>
+            </div>
+            <h3>No encontramos salas con esa combinación de filtros</h3>
+            <p>
+              Prueba seleccionar otro bloque horario, reducir la capacidad mínima o incluir salas de todas las sedes universitarias.
+            </p>
+            <div style="display: flex; gap: 0.75rem; justify-content: center; flex-wrap: wrap;">
+              <button type="button" class="btn btn-primary" id="btn-empty-reset">
+                Restablecer filtros
+              </button>
+              <button type="button" class="btn btn-outline" id="btn-empty-show-all">
+                Ver también salas ocupadas
+              </button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ======================================================================
+         INTERFAZ 3: CONFIRMACIÓN DE RESERVA
+         ====================================================================== -->
+    <section id="vista-confirmacion" class="view-section" aria-labelledby="confirm-heading">
+      <div class="page-header-band">
+        <div class="container page-header-flex">
+          <div>
+            <h1 id="confirm-heading" class="page-title">Confirmación de reserva</h1>
+            <p class="page-subtitle" id="confirm-subtitle">
+              Revisa cuidadosamente los datos de la sala seleccionada antes de confirmar o cancelar tu solicitud.
+            </p>
+          </div>
+          <button type="button" class="btn btn-outline btn-sm" data-view="busqueda">
+            &larr; Volver a búsqueda
+          </button>
+        </div>
+      </div>
+
+      <div class="confirmation-workspace">
+        <div class="container">
+
+          <!-- Estado A: No hay ninguna sala seleccionada en borrador -->
+          <div class="empty-state" id="confirm-empty-state" hidden>
+            <div class="empty-icon" aria-hidden="true">
+              <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <rect x="3" y="4" width="18" height="18" rx="2"></rect>
+                <line x1="16" y1="2" x2="16" y2="6"></line>
+                <line x1="8" y1="2" x2="8" y2="6"></line>
+                <line x1="3" y1="10" x2="21" y2="10"></line>
+              </svg>
+            </div>
+            <h3>Aún no has seleccionado una sala para reservar</h3>
+            <p>
+              Dirígete a la sección de búsqueda para filtrar por fecha, horario, capacidad y sede, y elige una sala disponible.
+            </p>
+            <button type="button" class="btn btn-primary" data-view="busqueda">
+              Ir a buscar salas
+            </button>
+          </div>
+
+          <!-- Estado B: Revisión de reserva previa a confirmar -->
+          <div class="confirm-layout" id="confirm-review-panel" hidden>
+            <!-- Columna izquierda: Resumen de la sala y condiciones -->
+            <article class="panel-card" aria-labelledby="summary-card-title">
+              <div class="panel-card-header">
+                <h2 id="summary-card-title">Resumen de tu reserva</h2>
+                <span class="status-pill status-available">
+                  <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" aria-hidden="true">
+                    <polyline points="20 6 9 17 4 12"></polyline>
+                  </svg>
+                  Disponible
+                </span>
+              </div>
+
+              <div class="summary-highlight">
+                <div class="summary-highlight-campus" id="sum-campus">—</div>
+                <h3 id="sum-room-name">—</h3>
+                <p id="sum-location">—</p>
+              </div>
+
+              <dl class="summary-dl">
+                <div class="summary-dl-item">
+                  <dt>Fecha seleccionada</dt>
+                  <dd id="sum-date">—</dd>
+                </div>
+                <div class="summary-dl-item">
+                  <dt>Bloque horario</dt>
+                  <dd id="sum-slot">—</dd>
+                </div>
+                <div class="summary-dl-item">
+                  <dt>Capacidad máxima</dt>
+                  <dd id="sum-capacity">—</dd>
+                </div>
+                <div class="summary-dl-item">
+                  <dt>Ambiente</dt>
+                  <dd id="sum-noise">—</dd>
+                </div>
+              </dl>
+
+              <div style="margin-bottom: 1.35rem;">
+                <span class="form-label">Equipamiento incluido</span>
+                <ul class="room-features" id="sum-features"></ul>
+              </div>
+
+              <div class="policy-box">
+                <strong>Normas de uso universitario</strong>
+                <ul>
+                  <li>Tienes <strong>15 minutos de tolerancia</strong> al inicio del bloque para validar tu ingreso con tu carné.</li>
+                  <li>Puedes cancelar tu reserva gratuitamente en cualquier momento desde "Mis reservas".</li>
+                  <li>Mantén el orden y el nivel de ruido indicado para respetar a otros estudiantes.</li>
+                </ul>
+              </div>
+            </article>
+
+            <!-- Columna derecha: Datos del estudiante y acciones Confirmar / Cancelar -->
+            <article class="panel-card" aria-labelledby="student-form-title">
+              <div class="panel-card-header">
+                <h2 id="student-form-title">Datos del estudiante</h2>
+                <span style="font-size: 0.82rem; color: var(--color-text-muted); font-weight: 600;">* Campos obligatorios</span>
+              </div>
+
+              <form id="confirm-booking-form" novalidate>
+                <div class="form-group">
+                  <label for="student-name" class="form-label">Nombre y apellidos *</label>
+                  <input type="text" id="student-name" class="form-control" autocomplete="name" placeholder="Ej. Camila Torres Mendoza" required>
+                  <span class="form-error" id="err-student-name" role="alert" hidden></span>
+                </div>
+
+                <div class="form-group">
+                  <label for="student-code" class="form-label">Código universitario *</label>
+                  <input type="text" id="student-code" class="form-control" placeholder="Ej. 20241892" maxlength="12" required>
+                  <span class="form-hint">Ingresa entre 6 y 12 caracteres alfanuméricos de tu carné.</span>
+                  <span class="form-error" id="err-student-code" role="alert" hidden></span>
+                </div>
+
+                <div class="form-group">
+                  <label for="student-email" class="form-label">Correo institucional *</label>
+                  <input type="email" id="student-email" class="form-control" autocomplete="email" placeholder="nombre.apellido@universidad.edu" required>
+                  <span class="form-error" id="err-student-email" role="alert" hidden></span>
+                </div>
+
+                <div class="form-group">
+                  <label for="student-attendees" class="form-label">Número de estudiantes asistentes *</label>
+                  <input type="number" id="student-attendees" class="form-control" min="1" max="10" value="2" required>
+                  <span class="form-hint" id="attendees-hint">Máximo permitido según la sala seleccionada.</span>
+                  <span class="form-error" id="err-student-attendees" role="alert" hidden></span>
+                </div>
+
+                <div class="form-group">
+                  <label for="student-notes" class="form-label">Observaciones o requerimiento de accesibilidad (opcional)</label>
+                  <textarea id="student-notes" class="form-control" rows="2" placeholder="Ej. Solicitamos préstamo de cable HDMI o marcadores para pizarra."></textarea>
+                </div>
+
+                <div class="confirm-actions-stack">
+                  <button type="submit" class="btn btn-primary" id="btn-confirm-submit">
+                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" aria-hidden="true">
+                      <polyline points="20 6 9 17 4 12"></polyline>
+                    </svg>
+                    Confirmar reserva
+                  </button>
+
+                  <div class="confirm-actions-secondary">
+                    <button type="button" class="btn btn-outline" id="btn-change-room">
+                      Cambiar sala
+                    </button>
+                    <button type="button" class="btn btn-danger-outline" id="btn-cancel-draft">
+                      Cancelar solicitud
+                    </button>
+                  </div>
+                </div>
+              </form>
+            </article>
+          </div>
+
+          <!-- Estado C: Comprobante de reserva confirmada -->
+          <div class="receipt-card" id="confirm-success-panel" hidden aria-live="polite">
+            <div class="receipt-banner" role="status">
+              <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" aria-hidden="true" style="flex-shrink: 0;">
+                <circle cx="12" cy="12" r="10"></circle>
+                <polyline points="9 12 11 14 15 10"></polyline>
+              </svg>
+              <div>
+                <strong style="display: block; font-size: 1.05rem;">¡Reserva confirmada con éxito!</strong>
+                <span style="font-size: 0.9rem;">Tu espacio ya está apartado. Presenta tu código en la recepción de la sede.</span>
+              </div>
+            </div>
+
+            <div class="receipt-code-box">
+              <div>
+                <div class="receipt-code-label">Código de confirmación</div>
+                <div class="receipt-code-value" id="receipt-code">UR-2026-0000</div>
+              </div>
+              <button type="button" class="btn btn-outline btn-sm" id="btn-copy-code">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+                  <rect x="9" y="9" width="13" height="13" rx="2"></rect>
+                  <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path>
+                </svg>
+                Copiar código
+              </button>
+            </div>
+
+            <dl class="summary-dl">
+              <div class="summary-dl-item">
+                <dt>Sala y sede</dt>
+                <dd id="rec-room">—</dd>
+              </div>
+              <div class="summary-dl-item">
+                <dt>Ubicación</dt>
+                <dd id="rec-location">—</dd>
+              </div>
+              <div class="summary-dl-item">
+                <dt>Fecha</dt>
+                <dd id="rec-date">—</dd>
+              </div>
+              <div class="summary-dl-item">
+                <dt>Horario</dt>
+                <dd id="rec-slot">—</dd>
+              </div>
+              <div class="summary-dl-item">
+                <dt>Titular</dt>
+                <dd id="rec-student">—</dd>
+              </div>
+              <div class="summary-dl-item">
+                <dt>Asistentes</dt>
+                <dd id="rec-attendees">—</dd>
+              </div>
+            </dl>
+
+            <p id="rec-notes-wrap" style="font-size: 0.9rem; color: var(--color-text-secondary); margin-bottom: 0;" hidden>
+              <strong>Observaciones:</strong> <span id="rec-notes"></span>
+            </p>
+
+            <div class="receipt-actions">
+              <button type="button" class="btn btn-primary" id="btn-new-reservation">
+                Reservar otra sala
+              </button>
+              <button type="button" class="btn btn-outline" id="btn-print-receipt">
+                Imprimir comprobante
+              </button>
+              <button type="button" class="btn btn-danger-outline" id="btn-cancel-confirmed">
+                Cancelar esta reserva
+              </button>
+            </div>
+          </div>
+
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- ========================================================================
+       PIE DE PÁGINA CON AVISO CLARO DE SIMULACIÓN FUNCIONAL
+       ======================================================================== -->
+  <footer class="site-footer" role="contentinfo">
+    <div class="container footer-grid">
+      <div>
+        <strong style="color: var(--color-white); font-size: 1rem;">UniReserva</strong>
+        <p class="footer-note">
+          Plataforma prototipo de gestión de salas de estudio universitarias. Los horarios, salas y reservas funcionan mediante una simulación local con datos ficticios almacenados en tu navegador (sin envío a servidores externos).
+        </p>
+      </div>
+      <span class="footer-badge">
+        Accesibilidad WCAG 2.1 AA · Diseño Responsive
+      </span>
+    </div>
+  </footer>
+
+  <!-- ========================================================================
+       MODAL 1: MIS RESERVAS ACTIVAS
+       ======================================================================== -->
+  <div class="modal-backdrop" id="modal-bookings" role="dialog" aria-modal="true" aria-labelledby="modal-bookings-title">
+    <div class="modal-dialog">
+      <div class="modal-header">
+        <h2 id="modal-bookings-title">Mis reservas confirmadas</h2>
+        <button type="button" class="modal-close" data-close-modal="modal-bookings" aria-label="Cerrar ventana de mis reservas">
+          &times;
+        </button>
+      </div>
+
+      <div id="modal-bookings-body"></div>
+
+      <div class="modal-footer">
+        <button type="button" class="btn btn-outline btn-sm" data-close-modal="modal-bookings">
+          Cerrar
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ========================================================================
+       MODAL 2: CONFIRMACIÓN DE CANCELACIÓN (PREVENCIÓN DE ERRORES, SIN confirm())
+       ======================================================================== -->
+  <div class="modal-backdrop" id="modal-cancel-confirm" role="dialog" aria-modal="true" aria-labelledby="modal-cancel-title">
+    <div class="modal-dialog" style="max-width: 460px;">
+      <div class="modal-header">
+        <h2 id="modal-cancel-title">¿Deseas cancelar esta reserva?</h2>
+        <button type="button" class="modal-close" data-close-modal="modal-cancel-confirm" aria-label="Cerrar diálogo">
+          &times;
+        </button>
+      </div>
+
+      <p id="modal-cancel-message" style="color: var(--color-text-secondary); margin-bottom: 0.5rem;">
+        La sala volverá a quedar disponible para otros estudiantes.
+      </p>
+
+      <div class="modal-footer">
+        <button type="button" class="btn btn-outline btn-sm" data-close-modal="modal-cancel-confirm">
+          Mantener reserva
+        </button>
+        <button type="button" class="btn btn-danger-solid btn-sm" id="btn-confirm-cancel-action">
+          Sí, cancelar
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Región de notificaciones Toast accesibles -->
+  <div class="toast-region" id="toast-region" aria-live="polite" aria-atomic="true"></div>
+
+  <!-- Lógica interactiva externa vinculada mediante ruta relativa (compatible con GitHub Pages) -->
+  <script src="./script.js" defer></script>
+</body>
+</html>
